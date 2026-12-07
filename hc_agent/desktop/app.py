@@ -39,6 +39,24 @@ def _dpi_aware() -> None:
             pass
 
 
+
+def _default_input_dir() -> Path:
+    """示例算例优先，其次开发用 golden 算例，最后返回空目录占位。"""
+    from hc_agent import paths as _p
+    roots = []
+    try:
+        roots.append(_p.app_root())      # 打包后是 exe 同级目录（示例算例在这）
+    except Exception:
+        pass
+    roots.append(_PROJECT_ROOT)          # 源码模式是仓库根
+    for root in roots:
+        for cand in (root / "示例算例" / "FD002" / "snapshots",
+                     root / "tests" / "golden" / "FD002"):
+            if cand.is_dir():
+                return cand
+    return _PROJECT_ROOT
+
+
 class App(tk.Tk):
     def __init__(self) -> None:
         super().__init__()
@@ -59,7 +77,9 @@ class App(tk.Tk):
         self.state: Dict[str, Any] = {
             "diagnostics": None, "channels": None, "runs": [], "detail": {},
             "latest_outcome": None,
-            "input_dir": str(_PROJECT_ROOT / "tests" / "golden" / "FD002"),
+            # 默认输入目录：优先用随包示例算例（打包后 tests/ 不在包内），
+            # 源码开发时 tests/golden/FD002 仍可作为兜底
+            "input_dir": str(_default_input_dir()),
             "output_dir": str(paths.runs_root() / "DESKTOP"),
         }
         self.current = "overview"
@@ -182,9 +202,9 @@ class App(tk.Tk):
         brand.pack(fill="x", padx=14, pady=(14, 12))
         row0 = tk.Frame(brand, bg=T.NAV_BG)
         row0.pack(anchor="w")
-        tk.Label(row0, text="天智五号", bg=T.NAV_BG, fg=T.TEXT,
+        tk.Label(row0, text="天智六号", bg=T.NAV_BG, fg=T.TEXT,
                  font=T.F.get("brand")).pack(side="left")
-        tk.Label(row0, text="配电网智能体", bg=T.NAV_BG, fg=T.MUTED,
+        tk.Label(row0, text="配电网承载力计算智能体", bg=T.NAV_BG, fg=T.MUTED,
                  font=T.F.get("brand_sub")).pack(side="left", padx=(6, 0),
                                                  pady=(7, 0))
         tog = tk.Label(brand, text="☰", bg=T.NAV_BG, fg=T.FAINT,

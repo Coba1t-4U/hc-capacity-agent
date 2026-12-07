@@ -1,4 +1,4 @@
-﻿#define AppName "配网承载力智能体·天智五号"
+#define AppName "配网承载力智能体·天智六号"
 #define AppShortName "HC-Agent"
 #define Src "..\dist\HC-Agent"
 [Setup]
